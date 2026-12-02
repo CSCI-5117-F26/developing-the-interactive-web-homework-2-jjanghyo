@@ -148,7 +148,7 @@
 </div>
 
 <div class="column is-5" id="new-todo">
-    {#each todos as todo}
+    {#each todos as todo (todo._id)}
         <Todo
             {todo}
             ontoggleDone={() => toggleDone(todo)}
