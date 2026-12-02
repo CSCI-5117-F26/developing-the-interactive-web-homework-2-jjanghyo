@@ -15,5 +15,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
         id: id,
         item: item.item,
         done: item.done,
+        category: item.category,
     };
 };

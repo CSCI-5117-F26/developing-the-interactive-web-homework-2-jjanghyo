@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
     
     onMount(() => {
-        if (page.status === 404 || page.status === 500) {
+        if (page.status === 404) {
             goto(resolve('/404'));
         }
     })

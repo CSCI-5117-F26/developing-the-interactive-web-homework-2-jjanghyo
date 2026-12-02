@@ -2,6 +2,7 @@
 	import Todo from "../../lib/components/Todo.svelte";
     import { authClient } from '../../lib/auth.client';
 	import { onMount } from "svelte";
+	import { goto } from "$app/navigation";
 
     let session = authClient.useSession();
 
@@ -12,8 +13,10 @@
     })
 
     let newTODO = $state(false);
+    let newCategory = $state(false);
 
     let item = $state("");
+    let category = $state("");
 
     async function createTodo(item) {
         const response = await fetch('/api/item', {
@@ -32,7 +35,25 @@
         item = "";
     };
 
+    async function createCategory(name) {
+        const response = await fetch('/api/category', {
+            method: 'POST',
+            body: JSON.stringify({
+                name: name,
+                user_id: $session.data?.user.id,
+            }), 
+        });
+        
+        const result = await response.json();
+        console.log(result);
+
+        await loadCategories();
+        newCategory = false;
+        category = "";
+    };
+    
     let todos = $state([]);
+    let categories = $state([]);
 
     async function toggleDone(item) {
         const response = await fetch('/api/item', {
@@ -49,6 +70,19 @@
         await loadTodos();
     };
 
+    async function deleteCategory(id) {
+        const response = await fetch('/api/category', {
+            method: 'DELETE',
+            body: JSON.stringify({
+                id: id,
+            }),
+        });
+        
+        const result = await response.json();
+
+        await loadCategories();
+    }
+
     async function loadTodos() {
         const response = await fetch(`/api/item?user_id=${$session.data?.user.id}`, {
             method: 'GET',
@@ -58,10 +92,48 @@
         todos = result.items;
     }
 
+    async function loadCategories() {
+        const response = await fetch(`/api/category?user_id=${$session.data?.user.id}`, {
+            method: 'GET',
+        });
+        
+        const result = await response.json();
+        categories = result.categories;
+    }
+
     onMount(() => {
         loadTodos();
+        loadCategories();
     })
 </script>
+
+<div class="dropdown is-hoverable">
+  <div class="dropdown-trigger">
+    <button class="button" aria-haspopup="true" aria-controls="dropdown-menu">
+      <span>Category</span>
+      <span class="icon is-small">
+        <i class="fas fa-angle-down" aria-hidden="true"></i>
+      </span>
+    </button>
+  </div>
+  <div class="dropdown-menu" id="dropdown-menu" role="menu">
+    <div class="dropdown-content">
+        {#each categories as category}
+            <div class="is-flex">
+                <a onclick={() => goto(`/todos/${category.name}`)} class="dropdown-item">{category.name}</a>
+                <button class="delete is-small" onclick={() => deleteCategory(category._id)}></button>
+            </div>
+        {/each}
+        <hr class="dropdown-divider" />
+        <div class="field">
+            <div class="control">
+            <input type="text" placeholder="Type new category" bind:value={category}>
+            </div>
+        </div>
+        <button type="submit" class="button is-small" onclick={() => createCategory(category)}>New Category</button>
+    </div>
+  </div>
+</div>
 
 <div class="column is-5" id="new-todo">
     {#each todos as todo}

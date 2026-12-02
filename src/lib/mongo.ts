@@ -10,3 +10,4 @@ attachDatabasePool(mongo_client);
 export const db = mongo_client.db('todo')
 export const users = db.collection('user');
 export const items = db.collection('todo_items');
+export const categories = db.collection('category');
