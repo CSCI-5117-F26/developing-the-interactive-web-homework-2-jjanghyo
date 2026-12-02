@@ -35,7 +35,12 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
+		"@auth0/auth0-spa-js": "^2.30.0",
+		"@better-auth/infra": "^0.4.33",
+		"@better-auth/mongo-adapter": "^1.7.29",
+		"@fortawesome/fontawesome-free": "^7.3.1",
 		"@vercel/functions": "^3.11.3",
+		"better-auth": "^1.7.29",
 		"mongodb": "^7.9.1"
 	}
 }
